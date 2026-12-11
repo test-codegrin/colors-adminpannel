@@ -40,6 +40,7 @@ import {
   useDisclosure,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
+import RichTextEditor, { RichTextDisplay, richTextPlain } from "@/components/RichTextEditor";
 import type { Key } from "react";
 import { useEffect, useRef, useState } from "react";
 
@@ -463,11 +464,6 @@ export default function ColorStories() {
     setCategorySearch("");
     onCategoriesOpen();
   };
-  const startCategoryCreate = () => {
-    setEditingCategoryId(null);
-    setCategoryDraftName("");
-    onCategoriesOpen();
-  };
   const startCategoryEdit = (category: ColorStoryCategory) => {
     setEditingCategoryId(category.id);
     setCategoryDraftName(category.name);
@@ -640,7 +636,7 @@ export default function ColorStories() {
     const publishedAt = toIsoDateTime(formState.publishedAt);
 
     if (!title) nextErrors.title = "Title is required.";
-    if (!excerpt) nextErrors.excerpt = "Excerpt is required.";
+    if (!richTextPlain(excerpt)) nextErrors.excerpt = "Excerpt is required.";
     if (!category) nextErrors.category = "Category is required.";
     if (palette.length === 0)
       nextErrors.palette = "Add at least one hex color.";
@@ -849,23 +845,13 @@ export default function ColorStories() {
                   <DropdownMenu aria-label="Category actions">
                     <DropdownItem
                       key="manage-categories"
-                      description="Search, edit, and remove existing categories"
+                      description="Add, search, edit, and remove categories"
                       startContent={
                         <Icon icon="mdi:shape-outline" width={16} />
                       }
                       onPress={openCategoriesModal}
                     >
                       Manage Categories
-                    </DropdownItem>
-                    <DropdownItem
-                      key="create-category"
-                      description="Add a new category option for stories"
-                      startContent={
-                        <Icon icon="mdi:plus-circle-outline" width={16} />
-                      }
-                      onPress={startCategoryCreate}
-                    >
-                      Add Category
                     </DropdownItem>
                   </DropdownMenu>
                 </Dropdown>
@@ -982,7 +968,7 @@ export default function ColorStories() {
                           </span>
                         </div>
                         <p className="line-clamp-3 text-sm text-default-500">
-                          {story.excerpt || "-"}
+                          {richTextPlain(story.excerpt || "") || "-"}
                         </p>
                       </div>
                     </TableCell>
@@ -1197,7 +1183,7 @@ export default function ColorStories() {
                         </span>
                       </div>
                       <p className="line-clamp-2 text-xs text-default-500 mt-1">
-                        {story.excerpt || "-"}
+                        {richTextPlain(story.excerpt || "") || "-"}
                       </p>
                     </div>
                     <Chip
@@ -1415,13 +1401,7 @@ export default function ColorStories() {
                 />
 
                 {/* Excerpt */}
-                <Textarea
-                  isReadOnly
-                  label="Excerpt"
-                  minRows={3}
-                  value={selectedStory.excerpt || "-"}
-                  variant="flat"
-                />
+                <div className="rounded-xl bg-default-100 p-3"><div className="text-xs text-default-500">Excerpt</div><RichTextDisplay value={selectedStory.excerpt} className="text-sm" /></div>
 
                 {/* Grid 1 */}
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1581,16 +1561,7 @@ export default function ColorStories() {
                   value={formState.title}
                   onValueChange={(v) => handleFormValueChange("title", v)}
                 />
-                <Textarea
-                  isRequired
-                  errorMessage={formErrors.excerpt}
-                  isInvalid={Boolean(formErrors.excerpt)}
-                  label="Excerpt"
-                  minRows={3}
-                  placeholder="Short summary shown on the list and frontend surfaces"
-                  value={formState.excerpt}
-                  onValueChange={(v) => handleFormValueChange("excerpt", v)}
-                />
+                <RichTextEditor label="Excerpt" value={formState.excerpt} error={formErrors.excerpt} onChange={(v) => handleFormValueChange("excerpt", v)} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1">

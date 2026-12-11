@@ -35,6 +35,7 @@ import {
   useDisclosure,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
+import RichTextEditor, { RichTextDisplay, richTextPlain } from "@/components/RichTextEditor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isCaseStudiesRequestCancelled } from "@/api/caseStudies.api";
 import {
@@ -595,7 +596,7 @@ export default function CaseStudies() {
     if (!client) errs.client = "Client name is required.";
     if (!industry) errs.industry = "Industry is required.";
     if (!title) errs.title = "Title is required.";
-    if (!summary) errs.summary = "Summary is required.";
+    if (!richTextPlain(summary)) errs.summary = "Summary is required.";
     if (!readTime) errs.readTime = "Read time is required.";
     const dateParts = date.split(" ");
     if (!date || dateParts.length < 2 || !dateParts[0] || !dateParts[1]) {
@@ -994,7 +995,7 @@ export default function CaseStudies() {
                           ) : null}
                         </div>
                         <p className="line-clamp-2 text-sm text-default-500">
-                          {cs.summary || "-"}
+                          {richTextPlain(cs.summary || "") || "-"}
                         </p>
                       </div>
                     </TableCell>
@@ -1166,7 +1167,7 @@ export default function CaseStudies() {
                     <div>
                       <p className="text-sm font-semibold">{cs.title || "-"}</p>
                       <p className="mt-0.5 line-clamp-2 text-xs text-default-500">
-                        {cs.summary || "-"}
+                        {richTextPlain(cs.summary || "") || "-"}
                       </p>
                     </div>
                     <Chip
@@ -1353,7 +1354,7 @@ export default function CaseStudies() {
                       </Chip>
                     </div>
 
-                    <p className="text-sm text-default-600">{selectedCaseStudy.summary}</p>
+                    <RichTextDisplay className="text-sm text-default-600" value={selectedCaseStudy.summary} />
 
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       {[
@@ -1612,18 +1613,7 @@ export default function CaseStudies() {
                       variant="bordered"
                       onValueChange={(v) => setField("title", v)}
                     />
-                    <Textarea
-                      isRequired
-                      classNames={{ inputWrapper: "bg-default-100" }}
-                      errorMessage={formErrors.summary}
-                      isInvalid={!!formErrors.summary}
-                      label="Summary"
-                      minRows={2}
-                      placeholder="Short description..."
-                      value={form.summary}
-                      variant="bordered"
-                      onValueChange={(v) => setField("summary", v)}
-                    />
+                    <RichTextEditor label="Summary" value={form.summary} error={formErrors.summary} onChange={(v) => setField("summary", v)} />
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Input
                         isRequired
