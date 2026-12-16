@@ -215,7 +215,7 @@ function caseStudyToForm(cs: CaseStudy): FormState {
     client: cs.client ?? "",
     industry: cs.industry ?? "",
     title: cs.title ?? "",
-    summary: cs.summary ?? "",
+    summary: richTextPlain(cs.summary ?? ""),
     palette: cs.palette.join(", "),
     paletteNames: cs.paletteNames.join(", "),
     tags: cs.tags.join(", "),
@@ -373,6 +373,7 @@ export default function CaseStudies() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormLoading, setIsFormLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const [form, setForm] = useState<FormState>(defaultForm);
   const [formErrors, setFormErrors] = useState<FormErrors>(defaultErrors);
   const [pendingDelete, setPendingDelete] = useState<{ id: number; title: string } | null>(null);
@@ -588,7 +589,12 @@ export default function CaseStudies() {
     const summary = form.summary.trim();
     const readTime = form.readTime.trim();
     const date = form.date.trim();
-    const overviewParagraphs = parseLines(form.overviewParagraphs);
+    const overview = form.overviewParagraphs.trim();
+    const overviewParagraphs = richTextPlain(overview)
+      ? (/<\/?(?:p|div|br|strong|b|em|i|u|s|ul|ol|li|span|h[1-6]|a|img|table|thead|tbody|tr|th|td)(?:\s|>|\/)/i.test(overview)
+          ? [overview]
+          : parseLines(overview))
+      : [];
     const palette = Array.from(
       new Set(parseDelimited(form.palette).map((c) => c.toUpperCase())),
     );
@@ -1406,7 +1412,7 @@ export default function CaseStudies() {
                         </p>
                         <div className="space-y-1">
                           {selectedCaseStudy.overview.paragraphs.map((p, i) => (
-                            <p key={i} className="text-sm text-default-600">{p}</p>
+                            <RichTextDisplay key={i} className="text-sm text-default-600" value={p} />
                           ))}
                         </div>
                       </div>
@@ -1613,7 +1619,17 @@ export default function CaseStudies() {
                       variant="bordered"
                       onValueChange={(v) => setField("title", v)}
                     />
-                    <RichTextEditor label="Summary" value={form.summary} error={formErrors.summary} onChange={(v) => setField("summary", v)} />
+                    <Textarea
+                      isRequired
+                      classNames={{ inputWrapper: "bg-default-100" }}
+                      errorMessage={formErrors.summary}
+                      isInvalid={!!formErrors.summary}
+                      label="Summary"
+                      minRows={3}
+                      value={form.summary}
+                      variant="bordered"
+                      onValueChange={(v) => setField("summary", v)}
+                    />
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Input
                         isRequired
@@ -1752,17 +1768,12 @@ export default function CaseStudies() {
 
                     {/* ---- Overview ---- */}
                     <SectionLabel label="Overview" />
-                    <Textarea
-                      isRequired
-                      classNames={{ inputWrapper: "bg-default-100" }}
-                      errorMessage={formErrors.overviewParagraphs}
-                      isInvalid={!!formErrors.overviewParagraphs}
+                    <RichTextEditor
                       label="Overview Paragraphs"
-                      minRows={3}
-                      placeholder="One paragraph per line..."
+                      onUploadingChange={setIsImageUploading}
                       value={form.overviewParagraphs}
-                      variant="bordered"
-                      onValueChange={(v) => setField("overviewParagraphs", v)}
+                      error={formErrors.overviewParagraphs}
+                      onChange={(v) => setField("overviewParagraphs", v)}
                     />
 
                     {/* ---- Process (dynamic) ---- */}
@@ -1900,7 +1911,7 @@ export default function CaseStudies() {
                 <Button isDisabled={isSubmitting} variant="flat" onPress={onClose}>
                   Cancel
                 </Button>
-                <Button color="primary" isLoading={isSubmitting} onPress={handleSave}>
+                <Button color="primary" isDisabled={isImageUploading} isLoading={isSubmitting} onPress={handleSave}>
                   {editingId ? "Save Changes" : "Create Case Study"}
                 </Button>
               </ModalFooter>

@@ -61,6 +61,21 @@ export async function getCaseStudyById(
   return response.data;
 }
 
+export async function uploadCaseStudyImage(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("image", file);
+  const response = await api.post<ApiResponse<{ url: string }>>(
+    "/admin/case-studies/images",
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } },
+  );
+  const url = response.data.data?.url;
+  if (!response.data.success || !url || !/^https?:\/\//i.test(url)) {
+    throw new Error("The upload did not return a valid image URL.");
+  }
+  return url;
+}
+
 export async function createCaseStudy(
   payload: CaseStudyPayload,
 ): Promise<ApiResponse<CaseStudy>> {
