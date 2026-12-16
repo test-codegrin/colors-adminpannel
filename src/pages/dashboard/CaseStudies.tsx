@@ -35,7 +35,7 @@ import {
   useDisclosure,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
-import RichTextEditor, { RichTextDisplay, richTextPlain } from "@/components/RichTextEditor";
+import RichTextEditor, { asHtml, RichTextDisplay, richTextPlain } from "@/components/RichTextEditor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isCaseStudiesRequestCancelled } from "@/api/caseStudies.api";
 import {
@@ -223,7 +223,7 @@ function caseStudyToForm(cs: CaseStudy): FormState {
     date: cs.date ?? "",
     featured: Boolean(cs.featured),
     status: cs.status === 1 ? "1" : "0",
-    overviewParagraphs: cs.overview.paragraphs.join("\n"),
+    overviewParagraphs: cs.overview.paragraphs.map(asHtml).join(""),
     processRows,
     resultRows,
     comparisonRows,
@@ -429,8 +429,10 @@ export default function CaseStudies() {
     })
       .then((res) => {
         setCaseStudies(res.data ?? []);
-        setTotalCount(res.pagination?.total ?? 0);
-        setTotalPages(Math.max(res.pagination?.total_pages ?? 1, 1));
+        const total = res.total ?? res.pagination?.total ?? 0;
+        const pages = res.total_pages ?? res.pagination?.total_pages ?? res.pagination?.totalPages ?? Math.ceil(total / limit);
+        setTotalCount(total);
+        setTotalPages(Math.max(pages, 1));
       })
       .catch((err) => {
         if (isCaseStudiesRequestCancelled(err)) return;
@@ -439,7 +441,7 @@ export default function CaseStudies() {
         setTotalCount(0);
         setTotalPages(1);
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
 
     return () => { controller.abort(); };
   }, [page, limit, searchQuery, statusFilter, reloadToken]);
@@ -590,7 +592,7 @@ export default function CaseStudies() {
     const readTime = form.readTime.trim();
     const date = form.date.trim();
     const overview = form.overviewParagraphs.trim();
-    const overviewParagraphs = richTextPlain(overview)
+    const overviewParagraphs = (richTextPlain(overview) || /<img\b[^>]*\bsrc\s*=/i.test(asHtml(overview)))
       ? (/<\/?(?:p|div|br|strong|b|em|i|u|s|ul|ol|li|span|h[1-6]|a|img|table|thead|tbody|tr|th|td)(?:\s|>|\/)/i.test(overview)
           ? [overview]
           : parseLines(overview))
@@ -881,17 +883,17 @@ export default function CaseStudies() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-semibold">Case Studies</h2>
                 <Chip color="secondary" size="sm" variant="flat">
-                  {featuredCount} featured
+                  {featuredCount} featured on page
                 </Chip>
                 <Chip color="success" size="sm" variant="flat">
-                  {publishedCount} published
+                  {publishedCount} published on page
                 </Chip>
                 <Chip color="warning" size="sm" variant="flat">
-                  {draftCount} draft
+                  {draftCount} draft on page
                 </Chip>
               </div>
               <p className="text-sm text-default-500">
-                {totalCount.toLocaleString()} case studies total
+                {totalCount.toLocaleString()} {searchQuery || statusFilter !== "all" ? "matching case studies" : "case studies total"}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

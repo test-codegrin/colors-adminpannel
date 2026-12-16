@@ -18,7 +18,7 @@ interface PaginatedApiResponse<T> extends ApiResponse<T[]> {
   per_page: number;
   total: number;
   total_pages: number;
-  pagination: {
+  pagination?: {
     total: number;
     page: number;
     limit: number;
