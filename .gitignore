@@ -11,7 +11,6 @@ node_modules
 dist
 dist-ssr
 *.local
-.env
 
 # Editor directories and files
 !.vscode/extensions.json
@@ -29,3 +28,4 @@ pnpm-lock.yaml
 yarn.lock
 package-lock.json
 bun.lockb
+config.bat

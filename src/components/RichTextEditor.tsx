@@ -13,7 +13,7 @@ import { uploadCaseStudyImage } from "@/api/caseStudies.api";
 const richTextClass =
   "[&_p]:my-3 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_a]:underline [&_img]:max-w-full [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-default-300 [&_td]:p-2 [&_th]:border [&_th]:border-default-300 [&_th]:bg-default-100 [&_th]:p-2";
 
-function asHtml(value: string) {
+export function asHtml(value: string) {
   if (
     /<\/?(?:p|div|br|strong|b|em|i|u|s|ul|ol|li|span|h[1-6]|a|img|table|thead|tbody|tr|th|td)(?:\s|>|\/)/i.test(
       value,
